@@ -1,0 +1,74 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  box-shadow: var(--shadow-md);
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-sm);
+}
+
+.menu-toggle {
+  @media (min-width: 960px) {
+    display: none;
+  }
+}
+
+.app-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+  user-select: none;
+  transition: opacity var(--transition-fast);
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  .app-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .title-text {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+
+    @media (max-width: 600px) {
+      display: none;
+    }
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.new-note-btn {
+  @media (max-width: 600px) {
+    // Hide text on mobile, show icon only
+    mat-icon {
+      margin-right: 0 !important;
+    }
+
+    span {
+      display: none;
+    }
+  }
+}

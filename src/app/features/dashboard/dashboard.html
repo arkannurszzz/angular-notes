@@ -1,0 +1,114 @@
+<div class="dashboard-container">
+  <!-- Welcome Section -->
+  <div class="welcome-section">
+    <h1>Welcome to Daily Notes</h1>
+    <p class="subtitle">Your personal space for daily thoughts and ideas</p>
+    <button mat-raised-button color="primary" (click)="createNewNote()">
+      <mat-icon>add</mat-icon>
+      Create New Note
+    </button>
+  </div>
+
+  <!-- Statistics Cards -->
+  @if (statistics(); as stats) {
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>note</mat-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value">{{ stats.totalNotes }}</div>
+            <div class="stat-label">Total Notes</div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>today</mat-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value">{{ stats.notesToday }}</div>
+            <div class="stat-label">Notes Today</div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>label</mat-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value">{{ stats.totalTags }}</div>
+            <div class="stat-label">Total Tags</div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>push_pin</mat-icon>
+          </div>
+          <div class="stat-info">
+            <div class="stat-value">{{ stats.pinnedNotes }}</div>
+            <div class="stat-label">Pinned Notes</div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+
+  <!-- Recent Notes -->
+  <mat-card class="recent-notes-card">
+    <mat-card-header>
+      <mat-card-title>Recent Notes</mat-card-title>
+      <button mat-button color="primary" (click)="viewAllNotes()">
+        View All
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      @if (recentNotes().length === 0) {
+        <div class="empty-state">
+          <mat-icon>note_add</mat-icon>
+          <p>No notes yet. Create your first note to get started!</p>
+          <button mat-raised-button color="primary" (click)="createNewNote()">
+            Create Note
+          </button>
+        </div>
+      } @else {
+        <div class="notes-list">
+          @for (note of recentNotes(); track note.id) {
+            <div class="note-item" (click)="navigateToNote(note.id)">
+              <div class="note-header">
+                <h3 class="note-title">{{ note.title }}</h3>
+                <span class="note-date">{{ note.updatedAt | date: 'short' }}</span>
+              </div>
+              <p class="note-preview">
+                {{ note.content.substring(0, 150) }}{{ note.content.length > 150 ? '...' : '' }}
+              </p>
+              <div class="note-meta">
+                <mat-chip-set>
+                  <mat-chip>
+                    <mat-icon>category</mat-icon>
+                    {{ note.category }}
+                  </mat-chip>
+                  @if (note.tags.length > 0) {
+                    <mat-chip>
+                      <mat-icon>label</mat-icon>
+                      {{ note.tags.length }} tags
+                    </mat-chip>
+                  }
+                </mat-chip-set>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

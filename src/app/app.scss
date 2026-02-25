@@ -1,0 +1,38 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app-sidenav-container {
+  flex: 1;
+  overflow: hidden;
+}
+
+.app-sidenav {
+  width: 260px;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+
+  @media (max-width: 600px) {
+    width: 240px;
+  }
+}
+
+.app-main-content {
+  overflow-y: auto;
+  background-color: var(--mat-sys-surface);
+}
+
+.content-wrapper {
+  min-height: 100%;
+  padding: var(--spacing-lg);
+
+  @media (max-width: 960px) {
+    padding: var(--spacing-md);
+  }
+
+  @media (max-width: 600px) {
+    padding: var(--spacing-sm);
+  }
+}

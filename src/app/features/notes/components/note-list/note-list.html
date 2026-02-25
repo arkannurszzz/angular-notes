@@ -1,0 +1,179 @@
+<div class="note-list-container">
+  <!-- Header with filters -->
+  <div class="list-header">
+    <div class="header-top">
+      <h1 class="page-title">Catatan Saya</h1>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" routerLink="/notes/new">
+          <mat-icon>add</mat-icon>
+          Catatan Baru
+        </button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <!-- Search -->
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Cari catatan...</mat-label>
+        <input
+          matInput
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="searchQuery.set($event)"
+          placeholder="Cari berdasarkan judul, konten, atau tag"
+        />
+        <mat-icon matPrefix>search</mat-icon>
+        @if (searchQuery()) {
+          <button matSuffix mat-icon-button (click)="searchQuery.set('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <!-- Category filter -->
+      <mat-form-field appearance="outline" class="category-field">
+        <mat-label>Kategori</mat-label>
+        <mat-select [(ngModel)]="selectedCategory" (ngModelChange)="selectedCategory.set($event)">
+          @for (cat of categories; track cat.value) {
+            <mat-option [value]="cat.value">{{ cat.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Sort -->
+      <mat-form-field appearance="outline" class="sort-field">
+        <mat-label>Urutkan</mat-label>
+        <mat-select [(ngModel)]="sortBy" (ngModelChange)="sortBy.set($event)">
+          @for (option of sortOptions; track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <!-- View toggle -->
+      <mat-button-toggle-group
+        [(ngModel)]="viewMode"
+        (ngModelChange)="viewMode.set($event)"
+        class="view-toggle"
+      >
+        <mat-button-toggle value="grid">
+          <mat-icon>grid_view</mat-icon>
+        </mat-button-toggle>
+        <mat-button-toggle value="list">
+          <mat-icon>view_list</mat-icon>
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+
+    <!-- Tag chips -->
+    @if (allTags().length > 0) {
+      <div class="tag-filters">
+        <span class="filter-label">Filter by tags:</span>
+        <mat-chip-set>
+          @for (tag of allTags(); track tag.id) {
+            <mat-chip
+              [class.selected]="selectedTags().includes(tag.name)"
+              (click)="onToggleTag(tag.name)"
+            >
+              {{ tag.name }}
+              @if (selectedTags().includes(tag.name)) {
+                <mat-icon matChipRemove>check</mat-icon>
+              }
+            </mat-chip>
+          }
+        </mat-chip-set>
+      </div>
+    }
+
+    <!-- Active filters summary -->
+    @if (searchQuery() || selectedCategory() !== 'all' || selectedTags().length > 0) {
+      <div class="active-filters">
+        <span class="filter-count"
+          >{{ filteredNotes().length }} catatan ditemukan</span
+        >
+        <button mat-stroked-button (click)="onClearFilters()">
+          <mat-icon>clear</mat-icon>
+          Bersihkan Filter
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Loading spinner -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+    </div>
+  }
+
+  <!-- Notes content -->
+  @if (!isLoading()) {
+    <div class="notes-content">
+      <!-- Pinned notes section -->
+      @if (pinnedNotes().length > 0) {
+        <div class="notes-section">
+          <div class="section-header">
+            <mat-icon>push_pin</mat-icon>
+            <h2>Disematkan</h2>
+            <span class="count">{{ pinnedNotes().length }}</span>
+          </div>
+          <div class="notes-grid" [class.list-view]="viewMode() === 'list'">
+            @for (note of pinnedNotes(); track trackByNoteId($index, note)) {
+              <app-note-card
+                [note]="note"
+                (togglePin)="onTogglePin($event)"
+                (toggleFavorite)="onToggleFavorite($event)"
+                (deleteNote)="onDeleteNote($event)"
+                (duplicateNote)="onDuplicateNote($event)"
+              />
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Regular notes section -->
+      @if (regularNotes().length > 0) {
+        <div class="notes-section">
+          @if (pinnedNotes().length > 0) {
+            <div class="section-header">
+              <h2>Semua Catatan</h2>
+              <span class="count">{{ regularNotes().length }}</span>
+            </div>
+          }
+          <div class="notes-grid" [class.list-view]="viewMode() === 'list'">
+            @for (note of regularNotes(); track trackByNoteId($index, note)) {
+              <app-note-card
+                [note]="note"
+                (togglePin)="onTogglePin($event)"
+                (toggleFavorite)="onToggleFavorite($event)"
+                (deleteNote)="onDeleteNote($event)"
+                (duplicateNote)="onDuplicateNote($event)"
+              />
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Empty state -->
+      @if (filteredNotes().length === 0) {
+        <div class="empty-state">
+          @if (searchQuery() || selectedCategory() !== 'all' || selectedTags().length > 0) {
+            <mat-icon class="empty-icon">search_off</mat-icon>
+            <h2>Tidak ada catatan yang cocok</h2>
+            <p>Coba ubah filter atau kata kunci pencarian Anda.</p>
+            <button mat-raised-button color="primary" (click)="onClearFilters()">
+              Bersihkan Filter
+            </button>
+          } @else {
+            <mat-icon class="empty-icon">note_add</mat-icon>
+            <h2>Belum ada catatan</h2>
+            <p>Mulai dengan membuat catatan pertama Anda!</p>
+            <button mat-raised-button color="primary" routerLink="/notes/new">
+              <mat-icon>add</mat-icon>
+              Buat Catatan
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

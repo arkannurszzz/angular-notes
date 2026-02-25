@@ -1,0 +1,252 @@
+<div class="settings-container">
+  <h1 class="page-title">Pengaturan</h1>
+
+  <!-- Theme Settings -->
+  <mat-card class="settings-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>palette</mat-icon>
+      <mat-card-title>Tema</mat-card-title>
+      <mat-card-subtitle>Pilih tampilan aplikasi</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="theme-options">
+        @for (option of themeOptions; track option.value) {
+          <div
+            class="theme-option"
+            [class.active]="currentTheme() === option.value"
+            (click)="onThemeChange(option.value)"
+          >
+            <mat-icon>{{ option.icon }}</mat-icon>
+            <span>{{ option.label }}</span>
+            @if (currentTheme() === option.value) {
+              <mat-icon class="check-icon">check_circle</mat-icon>
+            }
+          </div>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Statistics -->
+  <mat-card class="settings-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>analytics</mat-icon>
+      <mat-card-title>Statistik</mat-card-title>
+      <mat-card-subtitle>Informasi penggunaan aplikasi</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <mat-icon>description</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ statistics().totalNotes }}</span>
+            <span class="stat-label">Total Catatan</span>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <mat-icon>note</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ statistics().activeNotes }}</span>
+            <span class="stat-label">Aktif</span>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <mat-icon>archive</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ statistics().archivedNotes }}</span>
+            <span class="stat-label">Arsip</span>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <mat-icon>push_pin</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ statistics().pinnedNotes }}</span>
+            <span class="stat-label">Disematkan</span>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <mat-icon>star</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ statistics().favoriteNotes }}</span>
+            <span class="stat-label">Favorit</span>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <mat-icon>label</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ statistics().totalTags }}</span>
+            <span class="stat-label">Tags</span>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <mat-icon>text_fields</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ statistics().totalWords }}</span>
+            <span class="stat-label">Total Kata</span>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <mat-icon>abc</mat-icon>
+          <div class="stat-info">
+            <span class="stat-value">{{ statistics().totalCharacters }}</span>
+            <span class="stat-label">Total Karakter</span>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Storage Info -->
+  <mat-card class="settings-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>storage</mat-icon>
+      <mat-card-title>Penyimpanan</mat-card-title>
+      <mat-card-subtitle>Informasi penggunaan penyimpanan lokal</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="storage-info">
+        <div class="storage-stats">
+          <span class="storage-label">Estimated Size:</span>
+          <span class="storage-value"
+            >{{ statistics().estimatedSizeKB }} KB ({{
+              statistics().estimatedSizeMB
+            }}
+            MB)</span
+          >
+        </div>
+
+        <mat-progress-bar
+          mode="determinate"
+          [value]="statistics().storageUsagePercent"
+          class="storage-progress"
+        ></mat-progress-bar>
+
+        <div class="storage-limit">
+          <span>0 MB</span>
+          <span>{{ statistics().storageUsagePercent.toFixed(2) }}% used</span>
+          <span>50 MB (IndexedDB limit)</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Data Management -->
+  <mat-card class="settings-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>backup</mat-icon>
+      <mat-card-title>Manajemen Data</mat-card-title>
+      <mat-card-subtitle>Export, import, dan hapus data</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="data-actions">
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="exportNotes()"
+          [disabled]="isExporting() || statistics().totalNotes === 0"
+        >
+          <mat-icon>download</mat-icon>
+          @if (isExporting()) {
+            <span>Exporting...</span>
+          } @else {
+            <span>Export Notes (JSON)</span>
+          }
+        </button>
+
+        <button mat-raised-button color="accent" (click)="importNotes()" [disabled]="isImporting()">
+          <mat-icon>upload</mat-icon>
+          @if (isImporting()) {
+            <span>Importing...</span>
+          } @else {
+            <span>Import Notes</span>
+          }
+        </button>
+
+        <mat-divider></mat-divider>
+
+        <button
+          mat-raised-button
+          color="warn"
+          (click)="clearAllData()"
+          [disabled]="isClearing() || statistics().totalNotes === 0"
+        >
+          <mat-icon>delete_forever</mat-icon>
+          @if (isClearing()) {
+            <span>Clearing...</span>
+          } @else {
+            <span>Clear All Data</span>
+          }
+        </button>
+
+        <p class="warning-text">
+          <mat-icon>warning</mat-icon>
+          Warning: Clearing all data will permanently delete all notes and tags. This action cannot
+          be undone!
+        </p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- About -->
+  <mat-card class="settings-card">
+    <mat-card-header>
+      <mat-icon mat-card-avatar>info</mat-icon>
+      <mat-card-title>Tentang Aplikasi</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="about-info">
+        <div class="info-row">
+          <span class="info-label">Nama Aplikasi:</span>
+          <span class="info-value">Daily Notes</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Version:</span>
+          <span class="info-value">{{ version }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Build Date:</span>
+          <span class="info-value">{{ buildDate }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Framework:</span>
+          <span class="info-value">Angular 21 + Material Design 3</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label">Storage:</span>
+          <span class="info-value">IndexedDB (Dexie)</span>
+        </div>
+
+        <mat-divider class="divider"></mat-divider>
+
+        <p class="description">
+          Aplikasi catatan harian modern dengan dukungan Markdown, filtering canggih, dan
+          sinkronisasi lokal menggunakan IndexedDB.
+        </p>
+
+        <div class="tech-stack">
+          <span class="tech-badge">Angular Signals</span>
+          <span class="tech-badge">TypeScript</span>
+          <span class="tech-badge">Material Design</span>
+          <span class="tech-badge">Markdown</span>
+          <span class="tech-badge">IndexedDB</span>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

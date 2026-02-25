@@ -1,0 +1,139 @@
+.note-card {
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+    .actions {
+      opacity: 1;
+    }
+  }
+
+  &.pinned {
+    border-left: 4px solid var(--primary-color);
+  }
+}
+
+.card-header-content {
+  width: 100%;
+}
+
+.title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.note-title {
+  flex: 1;
+  cursor: pointer;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.4;
+
+  &:hover {
+    color: var(--primary-color);
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+
+  @media (max-width: 768px) {
+    opacity: 1;
+  }
+}
+
+.action-btn {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.category-badge {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+
+  &.category-personal {
+    background-color: rgba(33, 150, 243, 0.1);
+    color: #2196f3;
+  }
+
+  &.category-work {
+    background-color: rgba(156, 39, 176, 0.1);
+    color: #9c27b0;
+  }
+
+  &.category-ideas {
+    background-color: rgba(255, 152, 0, 0.1);
+    color: #ff9800;
+  }
+
+  &.category-journal {
+    background-color: rgba(76, 175, 80, 0.1);
+    color: #4caf50;
+  }
+}
+
+.separator {
+  color: var(--text-secondary);
+  opacity: 0.5;
+}
+
+mat-card-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.note-excerpt {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tags {
+  margin-top: auto;
+}
+
+mat-chip {
+  font-size: 0.75rem;
+  height: 24px;
+}
+
+.danger {
+  color: var(--error-color);
+}

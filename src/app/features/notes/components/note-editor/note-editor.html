@@ -1,0 +1,225 @@
+<div class="note-editor-container">
+  <!-- Header -->
+  <div class="editor-header">
+    <div class="header-left">
+      <button mat-icon-button routerLink="/notes" matTooltip="Kembali">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h1 class="editor-title">{{ isNewNote() ? 'Catatan Baru' : 'Edit Catatan' }}</h1>
+      @if (isSaving()) {
+        <span class="saving-indicator">Menyimpan...</span>
+      } @else if (lastSaved()) {
+        <span class="saved-indicator">Tersimpan</span>
+      }
+    </div>
+
+    <div class="header-actions">
+      @if (!isNewNote()) {
+        <button mat-button color="warn" (click)="deleteNote()" matTooltip="Hapus catatan">
+          <mat-icon>delete</mat-icon>
+          Hapus
+        </button>
+      }
+      <button mat-stroked-button (click)="cancel()">Batal</button>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="saveNote(false)"
+        [disabled]="isSaving()"
+      >
+        <mat-icon>save</mat-icon>
+        Simpan
+      </button>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Editor content -->
+  <div class="editor-content">
+    <!-- Sidebar with metadata -->
+    <div class="editor-sidebar">
+      <div class="metadata-section">
+        <h3>Metadata</h3>
+
+        <!-- Category -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Kategori</mat-label>
+          <mat-select [(ngModel)]="category" (ngModelChange)="category.set($event)">
+            @for (cat of categories; track cat.value) {
+              <mat-option [value]="cat.value">
+                <mat-icon class="category-icon">{{ cat.icon }}</mat-icon>
+                {{ cat.label }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Tags -->
+        <div class="tags-section">
+          <label class="section-label">Tags</label>
+          <mat-chip-set class="tag-chips">
+            @for (tag of tags(); track tag) {
+              <mat-chip (removed)="removeTag(tag)">
+                {{ tag }}
+                <button matChipRemove>
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip>
+            }
+          </mat-chip-set>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tambah tag</mat-label>
+            <input
+              matInput
+              [(ngModel)]="newTag"
+              (ngModelChange)="newTag.set($event)"
+              (keyup.enter)="addTag()"
+              placeholder="Ketik tag dan tekan Enter"
+            />
+            <button matSuffix mat-icon-button (click)="addTag()" [disabled]="!newTag()">
+              <mat-icon>add</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+
+        <!-- Toggle options -->
+        <div class="toggles-section">
+          <mat-slide-toggle [(ngModel)]="isPinned" (ngModelChange)="isPinned.set($event)">
+            <mat-icon>push_pin</mat-icon>
+            Sematkan
+          </mat-slide-toggle>
+
+          <mat-slide-toggle [(ngModel)]="isFavorite" (ngModelChange)="isFavorite.set($event)">
+            <mat-icon>star</mat-icon>
+            Favorit
+          </mat-slide-toggle>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-section">
+          <h4>Statistik</h4>
+          <div class="stat-item">
+            <mat-icon>short_text</mat-icon>
+            <span>{{ wordCount() }} kata</span>
+          </div>
+          <div class="stat-item">
+            <mat-icon>text_fields</mat-icon>
+            <span>{{ characterCount() }} karakter</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main editor area -->
+    <div class="editor-main">
+      <!-- Title input -->
+      <mat-form-field appearance="outline" class="title-field">
+        <input
+          matInput
+          [(ngModel)]="title"
+          (ngModelChange)="title.set($event)"
+          placeholder="Judul catatan..."
+          class="title-input"
+        />
+      </mat-form-field>
+
+      <!-- Markdown toolbar -->
+      <div class="markdown-toolbar">
+        <div class="toolbar-group">
+          <button mat-icon-button (click)="formatBold()" matTooltip="Bold (Ctrl+B)">
+            <mat-icon>format_bold</mat-icon>
+          </button>
+          <button mat-icon-button (click)="formatItalic()" matTooltip="Italic (Ctrl+I)">
+            <mat-icon>format_italic</mat-icon>
+          </button>
+          <button mat-icon-button (click)="formatCode()" matTooltip="Inline code">
+            <mat-icon>code</mat-icon>
+          </button>
+        </div>
+
+        <mat-divider [vertical]="true"></mat-divider>
+
+        <div class="toolbar-group">
+          <button mat-icon-button (click)="formatHeading(1)" matTooltip="Heading 1">
+            <span class="heading-icon">H1</span>
+          </button>
+          <button mat-icon-button (click)="formatHeading(2)" matTooltip="Heading 2">
+            <span class="heading-icon">H2</span>
+          </button>
+          <button mat-icon-button (click)="formatHeading(3)" matTooltip="Heading 3">
+            <span class="heading-icon">H3</span>
+          </button>
+        </div>
+
+        <mat-divider [vertical]="true"></mat-divider>
+
+        <div class="toolbar-group">
+          <button mat-icon-button (click)="formatList()" matTooltip="Bullet list">
+            <mat-icon>format_list_bulleted</mat-icon>
+          </button>
+          <button mat-icon-button (click)="formatNumberedList()" matTooltip="Numbered list">
+            <mat-icon>format_list_numbered</mat-icon>
+          </button>
+          <button mat-icon-button (click)="formatCheckbox()" matTooltip="Checkbox">
+            <mat-icon>check_box</mat-icon>
+          </button>
+        </div>
+
+        <mat-divider [vertical]="true"></mat-divider>
+
+        <div class="toolbar-group">
+          <button mat-icon-button (click)="formatLink()" matTooltip="Link">
+            <mat-icon>link</mat-icon>
+          </button>
+          <button mat-icon-button (click)="formatQuote()" matTooltip="Quote">
+            <mat-icon>format_quote</mat-icon>
+          </button>
+          <button mat-icon-button (click)="formatCodeBlock()" matTooltip="Code block">
+            <mat-icon>data_object</mat-icon>
+          </button>
+        </div>
+
+        <div class="toolbar-spacer"></div>
+
+        <div class="toolbar-group">
+          <button
+            mat-icon-button
+            (click)="showPreview.set(!showPreview())"
+            [matTooltip]="showPreview() ? 'Hide preview' : 'Show preview'"
+            [class.active]="showPreview()"
+          >
+            <mat-icon>{{ showPreview() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor and preview split view -->
+      <div class="editor-split" [class.preview-mode]="showPreview()">
+        <!-- Editor pane -->
+        <div class="editor-pane">
+          <textarea
+            #contentTextarea
+            class="content-textarea"
+            [(ngModel)]="content"
+            (ngModelChange)="content.set($event)"
+            placeholder="Mulai menulis catatan Anda dengan Markdown..."
+          ></textarea>
+        </div>
+
+        <!-- Preview pane -->
+        @if (showPreview()) {
+          <mat-divider [vertical]="true" class="preview-divider"></mat-divider>
+          <div class="preview-pane">
+            <div class="preview-label">
+              <mat-icon>visibility</mat-icon>
+              <span>Preview</span>
+            </div>
+            <div class="markdown-preview" [innerHTML]="markdownPreview()"></div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

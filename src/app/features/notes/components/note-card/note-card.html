@@ -1,0 +1,76 @@
+<mat-card class="note-card" [class.pinned]="note().isPinned">
+  <mat-card-header>
+    <div class="card-header-content">
+      <div class="title-row">
+        <mat-card-title [routerLink]="['/notes', note().id]" class="note-title">
+          {{ note().title || 'Untitled Note' }}
+        </mat-card-title>
+        <div class="actions">
+          <button
+            mat-icon-button
+            (click)="onTogglePin($event)"
+            [matTooltip]="note().isPinned ? 'Unpin' : 'Pin'"
+            class="action-btn"
+          >
+            <mat-icon>{{ note().isPinned ? 'push_pin' : 'push_pin' }}</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            (click)="onToggleFavorite($event)"
+            [matTooltip]="note().isFavorite ? 'Remove from favorites' : 'Add to favorites'"
+            class="action-btn"
+          >
+            <mat-icon>{{ note().isFavorite ? 'star' : 'star_outline' }}</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            [matTooltip]="'More options'"
+            [matMenuTriggerFor]="menu"
+            class="action-btn"
+            (click)="$event.stopPropagation()"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <mat-card-subtitle class="note-meta">
+        <span class="category-badge" [class]="'category-' + note().category">
+          {{ getCategoryLabel(note().category) }}
+        </span>
+        <span class="separator">•</span>
+        <span class="date">{{ getRelativeTime(note().updatedAt) }}</span>
+        <span class="separator">•</span>
+        <span class="word-count">{{ note().wordCount }} kata</span>
+      </mat-card-subtitle>
+    </div>
+  </mat-card-header>
+
+  <mat-card-content>
+    <p class="note-excerpt">{{ getExcerpt(note().content) }}</p>
+
+    @if (note().tags.length > 0) {
+      <mat-chip-set class="tags">
+        @for (tag of note().tags; track tag) {
+          <mat-chip>{{ tag }}</mat-chip>
+        }
+      </mat-chip-set>
+    }
+  </mat-card-content>
+</mat-card>
+
+<mat-menu #menu="matMenu">
+  <button mat-menu-item [routerLink]="['/notes', note().id]">
+    <mat-icon>edit</mat-icon>
+    <span>Edit</span>
+  </button>
+  <button mat-menu-item (click)="onDuplicate($event)">
+    <mat-icon>content_copy</mat-icon>
+    <span>Duplicate</span>
+  </button>
+  <mat-divider></mat-divider>
+  <button mat-menu-item (click)="onDelete($event)" class="danger">
+    <mat-icon>delete</mat-icon>
+    <span>Delete</span>
+  </button>
+</mat-menu>

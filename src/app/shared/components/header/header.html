@@ -1,0 +1,49 @@
+<mat-toolbar color="primary" class="app-header">
+  <div class="header-container">
+    <!-- Mobile Menu Toggle -->
+    <button
+      mat-icon-button
+      class="menu-toggle"
+      (click)="onMenuToggle()"
+      aria-label="Toggle menu"
+      matTooltip="Menu"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <!-- App Title/Logo -->
+    <div class="app-title" routerLink="/">
+      <mat-icon class="app-icon">note</mat-icon>
+      <span class="title-text">Daily Notes</span>
+    </div>
+
+    <!-- Spacer -->
+    <div class="spacer"></div>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <!-- Theme Toggle -->
+      <button
+        mat-icon-button
+        (click)="toggleTheme()"
+        [attr.aria-label]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+        [matTooltip]="isDark() ? 'Light mode' : 'Dark mode'"
+      >
+        <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      </button>
+
+      <!-- New Note Button -->
+      <button
+        mat-fab
+        extended
+        color="accent"
+        routerLink="/notes/new"
+        class="new-note-btn"
+        aria-label="Create new note"
+      >
+        <mat-icon>add</mat-icon>
+        New Note
+      </button>
+    </div>
+  </div>
+</mat-toolbar>

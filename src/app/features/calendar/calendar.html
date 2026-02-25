@@ -1,0 +1,101 @@
+<div class="calendar-container">
+  <!-- Header -->
+  <div class="calendar-header">
+    <div class="header-left">
+      <h1 class="page-title">Kalender Catatan</h1>
+      <button mat-raised-button color="primary" (click)="goToToday()">
+        <mat-icon>today</mat-icon>
+        Hari Ini
+      </button>
+    </div>
+
+    <div class="month-navigation">
+      <button mat-icon-button (click)="previousMonth()" matTooltip="Bulan sebelumnya">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <h2 class="month-year">{{ monthYear() }}</h2>
+      <button mat-icon-button (click)="nextMonth()" matTooltip="Bulan berikutnya">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <div class="header-actions">
+      <button mat-raised-button color="primary" routerLink="/notes/new">
+        <mat-icon>add</mat-icon>
+        Catatan Baru
+      </button>
+    </div>
+  </div>
+
+  <div class="calendar-content">
+    <!-- Calendar Grid -->
+    <div class="calendar-section">
+      <mat-card class="calendar-card">
+        <!-- Week day headers -->
+        <div class="calendar-grid">
+          @for (weekDay of weekDays; track weekDay) {
+            <div class="week-day-header">{{ weekDay }}</div>
+          }
+
+          <!-- Calendar days -->
+          @for (day of calendarDays(); track day.date.getTime()) {
+            <div
+              class="calendar-day"
+              [class.other-month]="!day.isCurrentMonth"
+              [class.today]="day.isToday"
+              [class.selected]="isSelected(day)"
+              [class.has-notes]="day.notesCount > 0"
+              (click)="selectDate(day)"
+              [matTooltip]="day.notesCount + ' catatan'"
+              [matTooltipDisabled]="day.notesCount === 0"
+            >
+              <div class="day-number">{{ formatDate(day.date) }}</div>
+              @if (day.notesCount > 0) {
+                <div class="notes-indicator">
+                  <span class="notes-count">{{ day.notesCount }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Selected Date Notes -->
+    <div class="notes-section">
+      @if (selectedDate()) {
+        <div class="section-header">
+          <div class="header-info">
+            <mat-icon>event</mat-icon>
+            <h3>{{ formatFullDate(selectedDate()!) }}</h3>
+          </div>
+          <span class="notes-count-badge">{{ selectedDateNotes().length }} catatan</span>
+        </div>
+
+        @if (selectedDateNotes().length > 0) {
+          <div class="notes-list">
+            @for (note of selectedDateNotes(); track trackByNoteId($index, note)) {
+              <app-note-card
+                [note]="note"
+                (togglePin)="onTogglePin($event)"
+                (toggleFavorite)="onToggleFavorite($event)"
+                (deleteNote)="onDeleteNote($event)"
+                (duplicateNote)="onDuplicateNote($event)"
+              />
+            }
+          </div>
+        } @else {
+          <div class="empty-state">
+            <mat-icon class="empty-icon">note_add</mat-icon>
+            <h3>Tidak ada catatan pada tanggal ini</h3>
+            <p>Buat catatan baru untuk tanggal yang dipilih</p>
+            <button mat-raised-button color="primary" routerLink="/notes/new">
+              <mat-icon>add</mat-icon>
+              Buat Catatan
+            </button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>
